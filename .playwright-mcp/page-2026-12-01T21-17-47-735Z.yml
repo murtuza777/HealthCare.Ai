@@ -1,0 +1,24 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Healthcare.AI" [ref=e5] [cursor=pointer]:
+      - /url: /
+  - main [ref=e9]:
+    - heading "Sign in" [level=1] [ref=e10]
+    - paragraph [ref=e11]: Welcome back.
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - text: Email
+        - textbox "Email" [ref=e15]
+      - generic [ref=e16]:
+        - generic [ref=e17]: Password
+        - generic [ref=e18]:
+          - textbox "Password Show password" [ref=e19]
+          - button "Show password" [ref=e20] [cursor=pointer]
+      - link "Forgot password?" [ref=e25] [cursor=pointer]:
+        - /url: /forgot-password
+      - button "Sign in" [ref=e26] [cursor=pointer]
+    - generic [ref=e27]:
+      - text: New to Healthcare.AI?
+      - link "Create an account" [ref=e28] [cursor=pointer]:
+        - /url: /signup
+  - paragraph [ref=e29]: Your password is scrambled on this device before it's sent. We never see it.

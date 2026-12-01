@@ -300,6 +300,14 @@ export function useOutOfRange() {
   return useQuery({ queryKey: ["reports", "me", "out-of-range"], queryFn: async () => (await ok(await p.reports["out-of-range"].$get({ param: me }))).items });
 }
 
+/** Early signs worked out from the patient's own report values by fixed rules (no AI). */
+export function useEarlySigns() {
+  return useQuery({
+    queryKey: ["reports", "me", "early-signs"],
+    queryFn: async () => (await ok(await p.reports["early-signs"].$get({ param: me }))).items,
+  });
+}
+
 // --- Things worth a look (found by the daily review of the record) ----------
 const insightsKey = ["alerts", "me"] as const;
 

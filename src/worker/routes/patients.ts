@@ -9,7 +9,7 @@ import { medicationInputSchema, medicationUpdateSchema } from "../../shared/medi
 import { symptomInputSchema } from "../../shared/symptoms";
 import { addMedication, deleteMedication, listMedications, setMedicationActive } from "../dal/medications";
 import { getProfile, upsertProfile } from "../dal/profile";
-import { beginExtraction, createReport, deleteFinding, deleteReport, failExtraction, getReport, listFindings, listReports, outOfRangeFindings, saveExtraction, updateFinding } from "../dal/reports";
+import { beginExtraction, createReport, deleteFinding, deleteReport, earlySignFindings, failExtraction, getReport, listFindings, listReports, outOfRangeFindings, saveExtraction, updateFinding } from "../dal/reports";
 import { findingSchema } from "../../shared/findings";
 import { readReport } from "../ai/reader";
 import { aiAvailable } from "../ai/model";
@@ -240,6 +240,10 @@ export const patients = new Hono<AppEnv>()
   .get("/:patientId/reports/:id/file", async (c) => {
     const report = (await getReport(c.var.db, c.var.actor, patientId(c), c.req.param("id"))) ?? notFound();
     return fileResponse(c.env.REPORTS, report.r2Key, report.mime, report.title, c.req.query("download") === "1");
+  })
+  .get("/:patientId/reports/early-signs", async (c) => {
+    const items = await earlySignFindings(c.var.db, c.var.actor, patientId(c));
+    return c.json({ items });
   })
   .get("/:patientId/reports/out-of-range", async (c) => {
     const items = await outOfRangeFindings(c.var.db, c.var.actor, patientId(c));

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "assistant-page-app-assistant-add-section",
+  "goal": "On the Assistant page (/app/assistant) add a section headed \"Early signs to raise with your doctor\". The Worker works the signs out with fixed rules in code, never with the AI model, from the values read from the signed-in patient's own uploaded reports (the report_findings table), and the page gets them from a new GET endpoint under /api/v1 that returns only that patient's own signs. For each test, use only the value from the most recent report that has that test. Rules: HbA1c from 5.7 to 6.4 % gives \"HbA1c of 6.1 % is in the range doctors call prediabetes.\"; HbA1c of 6.5 % or more gives \"HbA1c of 6.8 % is in the range doctors use for diabetes.\"; LDL cholesterol of 160 mg/dL or more gives \"LDL cholesterol of 172 mg/dL is high.\"; eGFR below 60 gives \"eGFR of 52 is below 60, which can be an early sign of reduced kidney function.\" Each sign also says which report it came from and that report's date, like: From \"Annual blood test\", 20 Nov 2026. Under the list show once: \"These are not a diagnosis. Raise them with your doctor.\" When no rule matches, or the patient has no reports, show \"Nothing in your reports stands out.\" instead of a list. Also add the same signs to the patient record the assistant answers from (src/worker/ai/context.ts) under the line \"Early signs from reports:\". Put the rules in a new file in src/shared with unit tests, and keep npm run check passing.",
+  "summary": "Drafted by the Intent agent from the goal.",
+  "source": "llm",
+  "created_at": "2026-12-01T21:04:59Z",
+  "origin": "",
+  "approval": {
+    "by": "--yes (not reviewed by a person)",
+    "at": "2026-12-01T21:04:59Z",
+    "sha256": "428025d0a59614d1058eae1b74c1ad3ad03aab4a0584f2f179fc8b2d7c4fc1ca"
+  },
+  "criteria": [
+    {
+      "id": "section-disclaimer",
+      "description": "The Assistant page shows the 'Early signs to raise with your doctor' section and the disclaimer once.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Early signs to raise with your doctor"
+            }
+          },
+          {
+            "kind": "count",
+            "target": {
+              "text": "These are not a diagnosis. Raise them with your doctor."
+            },
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "signs-empty",
+      "description": "The section shows signs with their source report, or the empty message when nothing matches.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "test_id": "early-signs"
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    }
+  ]
+}

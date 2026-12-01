@@ -14,8 +14,9 @@ import {
   useDeleteConversation,
   useRateMessage,
 } from "../lib/assistant";
-import { useLatestVitals, useMedications, useMyAlerts, useOutOfRange, useProfile, useReminders, useReports, useSymptoms } from "../lib/queries";
-import { formatDateTime, formatReading, timeAgo } from "../lib/format";
+import { useEarlySigns, useLatestVitals, useMedications, useMyAlerts, useOutOfRange, useProfile, useReminders, useReports, useSymptoms } from "../lib/queries";
+import { formatDay, formatDateTime, formatReading, timeAgo } from "../lib/format";
+import { EARLY_SIGNS_DISCLAIMER, EARLY_SIGNS_EMPTY } from "../../shared/early-signs";
 import { Button, Loading, PageHeader, SheetHeader } from "../components/ui";
 import { AiConsent } from "../components/Account";
 import { ActionOffers } from "../components/ActionOffers";
@@ -221,6 +222,8 @@ export function Assistant() {
             )}
             {!hasThread && !(activeId && (convo.isPending || convo.isError)) && <Suggestions onPick={ask} disabled={busy || status.data?.available === false} />}
 
+            <EarlySigns />
+
             {messages.map((m, i) => {
               if (m.role === "user") return <Question key={m.id} first={i === 0} at={m.createdAt}>{m.content}</Question>;
               const kind = emergencyKindOf(m.content);
@@ -272,6 +275,41 @@ export function Assistant() {
         </>
       )}
     </div>
+  );
+}
+
+// --- Early signs from uploaded reports ---------------------------------------
+
+/** Signs worked out by fixed rules in code from the patient's own report values (never the model). */
+function EarlySigns() {
+  const { data, isPending } = useEarlySigns();
+  return (
+    <section data-testid="early-signs" aria-labelledby="early-signs-heading" className="mt-14 max-w-[44rem]">
+      <h2 id="early-signs-heading" className="text-xl">
+        Early signs to raise with your doctor
+      </h2>
+      {isPending ? (
+        <div className="mt-4">
+          <Loading lines={2} />
+        </div>
+      ) : data && data.length > 0 ? (
+        <>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {data.map((sign) => (
+              <li key={sign.key} className="py-4">
+                <p className="text-[1.0625rem] text-ink">{sign.text}</p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  From &ldquo;{sign.report}&rdquo;{sign.reportDate ? `, ${formatDay(sign.reportDate)}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-ink-faint">{EARLY_SIGNS_DISCLAIMER}</p>
+        </>
+      ) : (
+        <p className="mt-4 text-ink-muted">{EARLY_SIGNS_EMPTY}</p>
+      )}
+    </section>
   );
 }
 

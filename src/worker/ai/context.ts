@@ -7,7 +7,8 @@ import type { Db } from "../db/client";
 import type { Actor } from "../dal/authz";
 import { adherence } from "../dal/doses";
 import { listMedications } from "../dal/medications";
-import { listReports, outOfRangeFindings } from "../dal/reports";
+import { listReports, outOfRangeFindings, allFindings } from "../dal/reports";
+import { earlySigns } from "../../shared/early-signs";
 import { getProfile } from "../dal/profile";
 import { listReminders } from "../dal/reminders";
 import { whenText } from "../../shared/reminders";
@@ -50,7 +51,7 @@ export type PatientContext = { text: string; emergencyNumber: string; firstName:
 
 export async function buildPatientContext(db: Db, actor: Actor, now = new Date()): Promise<PatientContext> {
   const id = actor.userId;
-  const [profile, latest, bp, hr, meds, symptoms, taken, reports, abnormal, upcoming] = await Promise.all([
+  const [profile, latest, bp, hr, meds, symptoms, taken, reports, abnormal, upcoming, findings] = await Promise.all([
     getProfile(db, actor, id),
     latestVitals(db, actor, id),
     listVitals(db, actor, id, { type: "blood_pressure", limit: 30 }),
@@ -61,6 +62,7 @@ export async function buildPatientContext(db: Db, actor: Actor, now = new Date()
     listReports(db, actor, id),
     outOfRangeFindings(db, actor, id, 15),
     listReminders(db, actor, id, now),
+    allFindings(db, actor, id),
   ]);
   const tz = profile?.timezone || "UTC";
   const lines: string[] = [];
@@ -111,6 +113,10 @@ export async function buildPatientContext(db: Db, actor: Actor, now = new Date()
       : "Recent symptoms: none logged.",
   );
 
+  const signs = earlySigns(findings.map((f) => ({ test: f.test, value: f.value, report: f.report, reportDate: f.reportDate, order: { reportDate: f.reportDate, createdAt: +f.createdAt } })));
+  if (signs.length) {
+    lines.push(`Early signs from reports:\n${signs.map((s) => `- ${s.text} From "${s.report}"${s.reportDate ? `, ${s.reportDate}` : ""}`).join("\n")}`);
+  }
   if (reports.length) {
     const items = reports.slice(0, 10).map((r) => `- ${r.title} (${r.type}${r.reportDate ? `, ${r.reportDate}` : ""})${r.summary ? `: ${r.summary}` : ""}`);
     lines.push(`Uploaded reports (titles, and a summary where the report has been read):\n${items.join("\n")}`);

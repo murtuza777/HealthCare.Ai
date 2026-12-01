@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { earlySigns, type EarlySign } from "../../shared/early-signs";
 import { flagFinding, type FindingInput } from "../../shared/findings";
 import type { AllowedMime, ReportMeta } from "../../shared/reports";
 import type { Db } from "../db/client";
@@ -141,6 +142,29 @@ export async function deleteFinding(db: Db, actor: Actor, patientId: string, fin
   if (!(await ownFinding(db, patientId, findingId))) return false;
   await db.delete(reportFindings).where(eq(reportFindings.id, findingId));
   return true;
+}
+
+/** Every value read from the patient's own reports, with its report's title and date. */
+export async function allFindings(db: Db, actor: Actor, patientId: string) {
+  await assertAccess(db, actor, patientId, "reports");
+  return db
+    .select({
+      test: reportFindings.test,
+      value: reportFindings.value,
+      report: reports.title,
+      reportDate: reports.reportDate,
+      createdAt: reports.createdAt,
+    })
+    .from(reportFindings)
+    .innerJoin(reports, eq(reports.id, reportFindings.reportId))
+    .where(eq(reports.userId, patientId))
+    .orderBy(desc(reports.reportDate), desc(reports.createdAt));
+}
+
+/** Early signs worked out from the patient's own values with the fixed rules in code. */
+export async function earlySignFindings(db: Db, actor: Actor, patientId: string): Promise<EarlySign[]> {
+  const rows = await allFindings(db, actor, patientId);
+  return earlySigns(rows.map((r) => ({ test: r.test, value: r.value, report: r.report, reportDate: r.reportDate, order: { reportDate: r.reportDate, createdAt: +r.createdAt } })));
 }
 
 /** Results outside their printed range, newest reports first (for the assistant and the visit summary). */
