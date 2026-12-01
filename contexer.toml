@@ -1,0 +1,16 @@
+# How Contexer runs and signs in to this app. The test account's email and password are in .env (not in git).
+[app]
+start = "npx vite --host 127.0.0.1 --port 5173 --strictPort"
+port = 5173
+install = false
+# Before every check: put the test account's reports back to tests/contexer/seed.sql.
+reset = "npx wrangler d1 execute DB --local --file tests/contexer/seed.sql"
+
+[auth]
+url = "/login"
+steps = [
+  { action = "fill", target = { label = "Email" }, value = "${CONTEXER_TEST_EMAIL}" },
+  { action = "fill", target = { label = "Password" }, value = "${CONTEXER_TEST_PASSWORD}" },
+  { action = "click", target = { role = "button", name = "Sign in" } },
+]
+expect = [{ kind = "url", contains = "/app" }]
