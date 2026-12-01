@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { proposeActions, type ProposedAction } from "../../shared/actions";
 import { EMERGENCY_REASONS, emergencyInText, emergencyKindOf, SUGGESTED_PROMPTS } from "../../shared/assistant";
 import { emergencyNumber } from "../../shared/emergency";
+import { EARLY_SIGNS_DISCLAIMER, EARLY_SIGNS_HEADING, EARLY_SIGNS_NONE } from "../../shared/early-signs";
 import {
   assistantKeys,
   sendMessage,
@@ -14,7 +15,7 @@ import {
   useDeleteConversation,
   useRateMessage,
 } from "../lib/assistant";
-import { useLatestVitals, useMedications, useMyAlerts, useOutOfRange, useProfile, useReminders, useReports, useSymptoms } from "../lib/queries";
+import { useEarlySigns, useLatestVitals, useMedications, useMyAlerts, useOutOfRange, useProfile, useReminders, useReports, useSymptoms } from "../lib/queries";
 import { formatDateTime, formatReading, timeAgo } from "../lib/format";
 import { Button, Loading, PageHeader, SheetHeader } from "../components/ui";
 import { AiConsent } from "../components/Account";
@@ -219,7 +220,12 @@ export function Assistant() {
                 </button>
               </p>
             )}
-            {!hasThread && !(activeId && (convo.isPending || convo.isError)) && <Suggestions onPick={ask} disabled={busy || status.data?.available === false} />}
+            {!hasThread && !(activeId && (convo.isPending || convo.isError)) && (
+              <>
+                <Suggestions onPick={ask} disabled={busy || status.data?.available === false} />
+                <EarlySignsSection />
+              </>
+            )}
 
             {messages.map((m, i) => {
               if (m.role === "user") return <Question key={m.id} first={i === 0} at={m.createdAt}>{m.content}</Question>;
@@ -356,6 +362,33 @@ function Suggestions({ onPick, disabled }: { onPick: (q: string) => void; disabl
       </section>
       <RecordSeen />
     </div>
+  );
+}
+
+/** Early signs found by fixed rules in the patient's own reports, with the report each came from. */
+function EarlySignsSection() {
+  const { data, isPending, isError } = useEarlySigns();
+  if (isPending || isError) return null;
+  const signs = data ?? [];
+  return (
+    <section className="mt-16 max-w-[44rem]" aria-label={EARLY_SIGNS_HEADING}>
+      <SheetHeader title={EARLY_SIGNS_HEADING} />
+      {signs.length ? (
+        <>
+          <ul className="divide-y divide-line border-y border-line">
+            {signs.map((s) => (
+              <li key={s.sentence} className="py-4">
+                <p className="text-[1.0625rem] leading-relaxed text-ink">{s.sentence}</p>
+                <p className="mt-1 text-sm text-ink-muted">{s.from}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-ink-faint">{EARLY_SIGNS_DISCLAIMER}</p>
+        </>
+      ) : (
+        <p className="text-[1.0625rem] leading-relaxed text-ink-muted">{EARLY_SIGNS_NONE}</p>
+      )}
+    </section>
   );
 }
 

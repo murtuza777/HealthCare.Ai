@@ -7,7 +7,8 @@ import type { Db } from "../db/client";
 import type { Actor } from "../dal/authz";
 import { adherence } from "../dal/doses";
 import { listMedications } from "../dal/medications";
-import { listReports, outOfRangeFindings } from "../dal/reports";
+import { allFindingsWithReports, listReports, outOfRangeFindings } from "../dal/reports";
+import { findEarlySigns } from "../../shared/early-signs";
 import { getProfile } from "../dal/profile";
 import { listReminders } from "../dal/reminders";
 import { whenText } from "../../shared/reminders";
@@ -50,7 +51,7 @@ export type PatientContext = { text: string; emergencyNumber: string; firstName:
 
 export async function buildPatientContext(db: Db, actor: Actor, now = new Date()): Promise<PatientContext> {
   const id = actor.userId;
-  const [profile, latest, bp, hr, meds, symptoms, taken, reports, abnormal, upcoming] = await Promise.all([
+  const [profile, latest, bp, hr, meds, symptoms, taken, reports, abnormal, findings, upcoming] = await Promise.all([
     getProfile(db, actor, id),
     latestVitals(db, actor, id),
     listVitals(db, actor, id, { type: "blood_pressure", limit: 30 }),
@@ -60,6 +61,7 @@ export async function buildPatientContext(db: Db, actor: Actor, now = new Date()
     adherence(db, actor, id, 7, now),
     listReports(db, actor, id),
     outOfRangeFindings(db, actor, id, 15),
+    allFindingsWithReports(db, actor, id),
     listReminders(db, actor, id, now),
   ]);
   const tz = profile?.timezone || "UTC";
@@ -123,6 +125,12 @@ export async function buildPatientContext(db: Db, actor: Actor, now = new Date()
     );
     lines.push(`Report results outside the range printed on the report (read from the patient's uploads; worth raising with their doctor):\n${rows.join("\n")}`);
   }
+  const earlySigns = findEarlySigns(findings);
+  lines.push(
+    earlySigns.length
+      ? `Early signs from reports:\n${earlySigns.map((s) => `- ${s.sentence} ${s.from}`).join("\n")}`
+      : "Early signs from reports: nothing in the reports stands out.",
+  );
 
   const appointments = upcoming.filter((r) => r.kind === "appointment" && r.dueAt.getTime() > now.getTime()).slice(0, 5);
   if (appointments.length) lines.push(`Upcoming appointments:\n${appointments.map((r) => `- ${r.title}: ${whenText(r.dueAt, now, tz)}`).join("\n")}`);

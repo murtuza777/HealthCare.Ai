@@ -163,3 +163,21 @@ export async function outOfRangeFindings(db: Db, actor: Actor, patientId: string
     .orderBy(desc(reports.reportDate), desc(reports.createdAt))
     .limit(limit);
 }
+
+/** Every value read from the patient's reports, newest reports first (for the early-signs rules). */
+export async function allFindingsWithReports(db: Db, actor: Actor, patientId: string) {
+  await assertAccess(db, actor, patientId, "reports");
+  return db
+    .select({
+      test: reportFindings.test,
+      value: reportFindings.value,
+      report: reports.title,
+      reportDate: reports.reportDate,
+      reportCreatedAt: reports.createdAt,
+    })
+    .from(reportFindings)
+    .innerJoin(reports, eq(reports.id, reportFindings.reportId))
+    .where(eq(reports.userId, patientId))
+    .orderBy(desc(reports.reportDate), desc(reports.createdAt))
+    .limit(500);
+}

@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "id": "assistant-page-app-assistant-add-section",
+  "goal": "On the Assistant page (/app/assistant) add a section headed \"Early signs to raise with your doctor\". The Worker works the signs out with fixed rules in code, never with the AI model, from the values read from the signed-in patient's own uploaded reports (the report_findings table), and the page gets them from a new GET endpoint under /api/v1 that returns only that patient's own signs. For each test, use only the value from the most recent report that has that test. Rules: HbA1c from 5.7 to 6.4 % gives \"HbA1c of 6.1 % is in the range doctors call prediabetes.\"; HbA1c of 6.5 % or more gives \"HbA1c of 6.8 % is in the range doctors use for diabetes.\"; LDL cholesterol of 160 mg/dL or more gives \"LDL cholesterol of 172 mg/dL is high.\"; eGFR below 60 gives \"eGFR of 52 is below 60, which can be an early sign of reduced kidney function.\" Each sign also says which report it came from and that report's date, like: From \"Annual blood test\", 20 Nov 2026. Under the list show once: \"These are not a diagnosis. Raise them with your doctor.\" When no rule matches, or the patient has no reports, show \"Nothing in your reports stands out.\" instead of a list. Also add the same signs to the patient record the assistant answers from (src/worker/ai/context.ts) under the line \"Early signs from reports:\". Put the rules in a new file in src/shared with unit tests, and keep npm run check passing.",
+  "summary": "Drafted by the Intent agent from the goal.",
+  "source": "llm",
+  "created_at": "2026-12-01T22:46:52Z",
+  "origin": "",
+  "unchecked": [
+    {
+      "sentence": "HbA1c of 6.8 % is in the range doctors use for diabetes.",
+      "reason": "The starting data's most recent HbA1c is 6.1 %, so with these reports this sentence should never be shown; no seeded data makes a 6.8 % value the latest one."
+    },
+    {
+      "sentence": "Nothing in your reports stands out.",
+      "reason": "The starting data always matches three rules, and a check cannot remove a patient's report findings to reach the no-match or no-reports state."
+    },
+    {
+      "sentence": "Early signs from reports:",
+      "reason": "It is a line inside the assistant's server-side model context in src/worker/ai/context.ts, which is never rendered in the browser."
+    }
+  ],
+  "approval": {
+    "by": "--yes (not reviewed by a person)",
+    "at": "2026-12-01T22:46:52Z",
+    "sha256": "6fa831be97cdd03bc251b1fd6113e01ac59001a7cd407bc48b2893fc49c490a9"
+  },
+  "criteria": [
+    {
+      "id": "early-signs-section-list",
+      "description": "The Assistant page shows the 'Early signs to raise with your doctor' section listing three signs from the most recent reports, with the disclaimer under it.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "role": "heading",
+              "name": "Early signs to raise with your doctor"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "HbA1c of 6.1 % is in the range doctors call prediabetes."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "LDL cholesterol of 172 mg/dL is high."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "eGFR of 52 is below 60, which can be an early sign of reduced kidney function."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "These are not a diagnosis. Raise them with your doctor."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "From \"Annual blood test\", 20 Nov 2026"
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "HbA1c of 6.8 % is in the range doctors use for diabetes."
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "Nothing in your reports stands out."
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-signs-use-latest-report",
+      "description": "Each test uses the value from the most recent report that has it: HbA1c 6.1 from Annual blood test, not 6.8 from Spring blood test.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "text": "HbA1c of 6.1 % is in the range doctors call prediabetes."
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "HbA1c of 6.8 %"
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "LDL cholesterol of 118 mg/dL"
+            }
+          },
+          {
+            "kind": "count",
+            "target": {
+              "text": "From \"Annual blood test\", 20 Nov 2026"
+            },
+            "min": 1
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-signs-endpoint-own-signs",
+      "description": "The Assistant page shows the early-signs wording for the starting reports (HbA1c, LDL) with the source report and its date.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "text",
+            "target": {
+              "text": "HbA1c of 6.1 % is in the range doctors call prediabetes."
+            },
+            "contains": "HbA1c of 6.1 % is in the range doctors call prediabetes."
+          },
+          {
+            "kind": "text",
+            "target": {
+              "text": "LDL cholesterol of 172 mg/dL is high."
+            },
+            "contains": "LDL cholesterol of 172 mg/dL is high."
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "From \"Annual blood test\", 20 Nov 2026"
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-signs-diabetes-value-shown",
+      "description": "An HbA1c value at or above 6.5 % is reported with the diabetes-range sentence (the 6.8 % finding in the Spring blood test).",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Early signs to raise with your doctor"
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "HbA1c of 6.8 % is in the range doctors use for diabetes."
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-signs-none-stand-out",
+      "description": "With three rules matching the starting reports, the no-signs sentence 'Nothing in your reports stands out.' is not shown.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "text": "HbA1c of 6.1 % is in the range doctors call prediabetes."
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "Nothing in your reports stands out."
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "early-signs-disclaimer-once",
+      "description": "The disclaimer 'These are not a diagnosis. Raise them with your doctor.' is shown exactly once under the signs.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/app/assistant"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "text": "These are not a diagnosis. Raise them with your doctor."
+            }
+          },
+          {
+            "kind": "count",
+            "target": {
+              "text": "These are not a diagnosis. Raise them with your doctor."
+            },
+            "min": 1,
+            "max": 1
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    }
+  ]
+}
