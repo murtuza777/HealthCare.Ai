@@ -9,7 +9,8 @@ import { medicationInputSchema, medicationUpdateSchema } from "../../shared/medi
 import { symptomInputSchema } from "../../shared/symptoms";
 import { addMedication, deleteMedication, listMedications, setMedicationActive } from "../dal/medications";
 import { getProfile, upsertProfile } from "../dal/profile";
-import { beginExtraction, createReport, deleteFinding, deleteReport, failExtraction, getReport, listFindings, listReports, outOfRangeFindings, saveExtraction, updateFinding } from "../dal/reports";
+import { allFindingsWithReports, beginExtraction, createReport, deleteFinding, deleteReport, failExtraction, getReport, listFindings, listReports, outOfRangeFindings, saveExtraction, updateFinding } from "../dal/reports";
+import { findEarlySigns } from "../../shared/early-signs";
 import { findingSchema } from "../../shared/findings";
 import { readReport } from "../ai/reader";
 import { aiAvailable } from "../ai/model";
@@ -244,6 +245,11 @@ export const patients = new Hono<AppEnv>()
   .get("/:patientId/reports/out-of-range", async (c) => {
     const items = await outOfRangeFindings(c.var.db, c.var.actor, patientId(c));
     return c.json({ items });
+  })
+  // Early signs, worked out by fixed rules from this patient's own report values.
+  .get("/:patientId/reports/early-signs", async (c) => {
+    const findings = await allFindingsWithReports(c.var.db, c.var.actor, patientId(c));
+    return c.json({ items: findEarlySigns(findings) });
   })
   // Report reader: the AI model copies out the values; the patient can correct them.
   .get("/:patientId/reports/:id/findings", async (c) => {
