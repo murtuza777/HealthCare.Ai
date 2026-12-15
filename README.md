@@ -4,7 +4,7 @@
 
 Log a blood pressure reading and know at once whether it's fine, worth watching or an emergency. Get a reminder for every pill. Let your daughter see that you took them. Walk into the cardiologist's office with one page that has everything on it.
 
-[Live app](https://healthcare-ai.mdmurtuzaali777.workers.dev) · [Product requirements](docs/PRD.md) · [Technical plan](docs/TECH_PLAN.md) · [Design system](DESIGN.md) · [Contributing](CONTRIBUTING.md)
+[Live app](https://healthcare-ai.mdmurtuzaali777.workers.dev) · [Product requirements](docs/PRD.md) · [Architecture](docs/ARCHITECTURE.md) · [Technical plan](docs/TECH_PLAN.md) · [Design system](DESIGN.md) · [Contributing](CONTRIBUTING.md)
 
 Free and open source under the [MIT license](LICENSE). Run your own copy for your family, a clinic or a support group on Cloudflare's free plan.
 
