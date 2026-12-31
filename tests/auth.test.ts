@@ -170,6 +170,14 @@ describe("JWT access tokens", () => {
 });
 
 describe("configuration-dependent behaviour", () => {
+  it("reports when email verification and reset are unavailable", async () => {
+    const ctx = createExecutionContext();
+    const res = await worker.fetch(new Request(env.APP_URL + "/api/auth-config"), { ...env, EMAIL_MODE: "", RESEND_API_KEY: "" }, ctx);
+    await waitOnExecutionContext(ctx);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ google: false, emailVerification: false, turnstileSiteKey: null });
+  });
+
   it("returns 503 instead of pretending to email a code when email isn't configured", async () => {
     const prod = { EMAIL_MODE: "", RESEND_API_KEY: "" };
     expect((await callWith(prod, "/api/auth/email-otp/send-verification-otp", { email: "x@example.com", type: "email-verification" })).status).toBe(503);
