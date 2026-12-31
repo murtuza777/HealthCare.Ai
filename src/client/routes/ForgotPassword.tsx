@@ -12,7 +12,10 @@ import { buttonClass, inputClass } from "../components/Shell";
 export function ForgotPassword() {
   const navigate = useNavigate();
   const config = useAuthConfig();
+  const emailVerification = config.data?.emailVerification;
+  const emailResetAvailable = emailVerification === true;
   const [step, setStep] = useState<"request" | "reset">("request");
+  const disableRequestForm = step === "request" && !emailResetAvailable;
   const [email, setEmail] = useState(rememberedEmail);
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
@@ -24,6 +27,7 @@ export function ForgotPassword() {
 
   async function request(e: FormEvent) {
     e.preventDefault();
+    if (!emailResetAvailable) return;
     if (config.data?.turnstileSiteKey && !captcha) return setError("Please complete the security check.");
     setBusy(true);
     setError(null);
@@ -72,12 +76,25 @@ export function ForgotPassword() {
     >
       {step === "request" ? (
         <form onSubmit={request} className="space-y-4">
+          {!config.isLoading && emailVerification === false && (
+            <p className="rounded-[0.625rem] border border-line bg-sheet px-4 py-3 text-base text-ink-muted">
+              A password reset by email is not available right now, so sign in with your password instead.
+            </p>
+          )}
           <label className="block text-sm font-[540] text-ink">
             Email
-            <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={disableRequestForm}
+              className={`mt-1.5 ${inputClass}`}
+            />
           </label>
           <Turnstile siteKey={config.data?.turnstileSiteKey ?? null} onToken={setCaptcha} resetKey={captchaReset} />
-          <button type="submit" disabled={busy} className={`w-full ${buttonClass}`}>
+          <button type="submit" disabled={busy || disableRequestForm} className={`w-full ${buttonClass}`}>
             {busy ? "Sending…" : "Send code"}
           </button>
           {error && (
