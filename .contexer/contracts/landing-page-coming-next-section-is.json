@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "id": "landing-page-coming-next-section-is",
+  "goal": "On the landing page (/), the 'Coming next' section is out of date because the assistant, medicine reminders and caretaker access are already built. Replace the heading 'Coming next' with 'Built and working today' and replace the intro 'Not available yet. They'll arrive in this order.' with 'These are part of Healthcare.AI now.' Keep the three existing feature titles and descriptions ('An assistant that reads your record', 'Medicine reminders', 'Caretaker access') unchanged. Show them in an unnumbered list, not a numbered one, so they no longer read as future items. No other section of the landing page changes. Existing tests, lint and typecheck must pass.",
+  "summary": "Drafted by the Intent agent from the goal.",
+  "source": "llm",
+  "created_at": "2026-12-30T22:15:29Z",
+  "origin": "",
+  "unobservable": [
+    {
+      "description": "Existing tests, lint and typecheck must pass."
+    }
+  ],
+  "approval": {
+    "by": "murtuza777",
+    "at": "2026-12-30T23:02:05Z",
+    "sha256": "3b21e3ae8620c598a4fcc76a54a22594599950c7d8c1a9011455827f203c588b"
+  },
+  "criteria": [
+    {
+      "id": "built-working-section-copy",
+      "description": "The landing page shows the updated section heading and intro copy while keeping the three existing feature titles and descriptions.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "role": "heading",
+              "name": "Built and working today"
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "role": "heading",
+              "name": "Coming next"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "These are part of Healthcare.AI now."
+            }
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "Not available yet. They'll arrive in this order."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "An assistant that reads your record"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Answers drawn from your own readings, medicines and reports, with clear advice on when to see a doctor."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Medicine reminders"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "A nudge at each dose, and a note to your family if one is missed."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Caretaker access"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Let a family member see exactly what you choose, and hear when a reading needs attention."
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "role": "heading",
+              "name": "What it does today"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Start with today's reading."
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "built-working-list-format",
+      "description": "The updated section presents the three features as an unnumbered list with three list items.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "goto",
+            "value": "/"
+          }
+        ],
+        "expect": [
+          {
+            "kind": "visible",
+            "target": {
+              "role": "heading",
+              "name": "Built and working today"
+            }
+          },
+          {
+            "kind": "count",
+            "target": {
+              "role": "listitem"
+            },
+            "min": 3,
+            "max": 3,
+            "within": {
+              "role": "list"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "An assistant that reads your record"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Medicine reminders"
+            }
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "text": "Caretaker access"
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    }
+  ]
+}
