@@ -122,20 +122,20 @@ export function Landing() {
         <section className={`${wrap} py-24`}>
           <div className="grid gap-10 md:grid-cols-[1fr_1.6fr] md:gap-16">
             <div>
-              <h2 className="text-3xl">Coming next</h2>
-              <p className="mt-3 text-ink-muted">Not available yet. They'll arrive in this order.</p>
+              <h2 className="text-3xl">Built and working today</h2>
+              <p className="mt-3 text-ink-muted">These are part of Healthcare.AI now.</p>
             </div>
-            <ol className="divide-y divide-line border-y border-line">
-              <Next n={1} title="An assistant that reads your record">
+            <ul className="divide-y divide-line border-y border-line">
+              <Next title="An assistant that reads your record">
                 Answers drawn from your own readings, medicines and reports, with clear advice on when to see a doctor.
               </Next>
-              <Next n={2} title="Medicine reminders">
+              <Next title="Medicine reminders">
                 A nudge at each dose, and a note to your family if one is missed.
               </Next>
-              <Next n={3} title="Caretaker access">
+              <Next title="Caretaker access">
                 Let a family member see exactly what you choose, and hear when a reading needs attention.
               </Next>
-            </ol>
+            </ul>
           </div>
         </section>
 
@@ -174,16 +174,11 @@ function Point({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Next({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Next({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <li className="grid grid-cols-[2rem_1fr] gap-x-4 py-5">
-      <span className="reading text-xl leading-7 text-ink-faint" aria-hidden="true">
-        {n}
-      </span>
-      <div>
-        <p className="font-[560]">{title}</p>
-        <p className="mt-1 text-ink-muted">{children}</p>
-      </div>
+    <li className="py-5">
+      <p className="font-[560]">{title}</p>
+      <p className="mt-1 text-ink-muted">{children}</p>
     </li>
   );
 }
