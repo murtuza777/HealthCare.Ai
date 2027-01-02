@@ -5,7 +5,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { Wordmark } from "../components/Shell";
 import { inputClass } from "../components/ui";
 
-export type AuthConfig = { google: boolean; emailVerification: boolean; turnstileSiteKey: string | null };
+export type AuthConfig = { google: boolean; emailVerification: boolean; mailboxProofRequired: boolean; turnstileSiteKey: string | null };
+
+export const realEmailMessage = "Use an email address you can receive mail at.";
 
 export function useAuthConfig() {
   return useQuery({
@@ -32,6 +34,7 @@ export function authErrorMessage(error: { status?: number; code?: string; messag
   if (/origin/i.test(error.message ?? "")) return "This page can't sign you in from this address. Open the app from its usual link and try again.";
   if (error.status === 503) return "Email isn't set up yet, so codes can't be sent. Try again later.";
   if (code.includes("CAPTCHA") || /captcha/i.test(error.message ?? "")) return "Complete the security check, then try again.";
+  if (code === "REAL_EMAIL_REQUIRED") return realEmailMessage;
   if (code === "INVALID_EMAIL_OR_PASSWORD") return "That email and password don't match. Check both, or reset your password.";
   if (code === "USER_ALREADY_EXISTS" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") return "An account with this email already exists. Sign in instead.";
   if (code === "INVALID_OTP" || code === "OTP_EXPIRED" || code === "TOO_MANY_ATTEMPTS") return "That code didn't work or has expired. Request a new one.";

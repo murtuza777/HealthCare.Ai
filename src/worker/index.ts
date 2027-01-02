@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
-import { emailAvailable, getAuth, googleEnabled, turnstileEnabled } from "./auth";
+import { needsRealMailboxAddress } from "../shared/auth";
+import { emailAvailable, getAuth, googleEnabled, mailboxProofRequired, turnstileEnabled } from "./auth";
 import { AccessDenied } from "./dal/authz";
 import { getDb } from "./db/client";
 import { requireSession } from "./middleware/session";
@@ -34,6 +35,7 @@ app.get("/auth-config", (c) =>
   c.json({
     google: googleEnabled(c.env),
     emailVerification: emailAvailable(c.env),
+    mailboxProofRequired: mailboxProofRequired(c.env),
     turnstileSiteKey: turnstileEnabled(c.env) ? c.env.TURNSTILE_SITE_KEY : null,
   }),
 );
@@ -46,6 +48,18 @@ app.post("/auth/email-otp/send-verification-otp", async (c, next) => {
   if (body.type === "sign-in") return c.json({ error: "not_found" }, 404);
   await next();
 });
+const REAL_EMAIL_MESSAGE = "Use an email address you can receive mail at.";
+const CREDENTIAL_ROUTES = ["/auth/sign-up/email", "/auth/sign-in/email"];
+for (const path of CREDENTIAL_ROUTES) {
+  app.post(path, async (c, next) => {
+    if (!mailboxProofRequired(c.env)) return next();
+    const body = (await c.req.raw.clone().json().catch(() => ({}))) as { email?: string };
+    if (typeof body.email === "string" && needsRealMailboxAddress(body.email)) {
+      return c.json({ code: "REAL_EMAIL_REQUIRED", message: REAL_EMAIL_MESSAGE }, 400);
+    }
+    await next();
+  });
+}
 // Don't tell people "we sent a code" when no email can be delivered.
 const EMAIL_ROUTES = ["/auth/email-otp/send-verification-otp", "/auth/email-otp/request-password-reset", "/auth/forget-password/email-otp"];
 for (const path of EMAIL_ROUTES) {

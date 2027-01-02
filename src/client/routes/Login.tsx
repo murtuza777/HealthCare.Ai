@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { rememberEmail } from "../lib/pending-email";
+import { needsRealMailboxAddress } from "../../shared/auth";
 import { authClient, useSession } from "../lib/auth-client";
 import { derivePasswordKey } from "../lib/password";
-import { AuthLayout, authErrorMessage, Divider, GoogleButton, PasswordInput, safeNext, useAuthConfig } from "../lib/auth-ui";
+import { AuthLayout, authErrorMessage, Divider, GoogleButton, PasswordInput, realEmailMessage, safeNext, useAuthConfig } from "../lib/auth-ui";
 import { Turnstile } from "../components/Turnstile";
 import { buttonClass, inputClass } from "../components/Shell";
 
@@ -29,6 +30,7 @@ export function Login() {
     const address = email.trim();
     if (!address) return setError("Enter your email address.");
     if (!/^[^\s@]+@[^\s@]+$/.test(address)) return setError("Enter a valid email address, like name@example.com.");
+    if (config.data?.mailboxProofRequired && needsRealMailboxAddress(address)) return setError(realEmailMessage);
     if (!password) return setError("Enter your password.");
     if (needsCaptcha && !captcha) return setError("Please complete the security check.");
     setError(null);
