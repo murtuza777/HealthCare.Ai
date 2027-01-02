@@ -15,6 +15,9 @@ import { passwordHasher } from "./password";
 /** Can we deliver codes by email? Production needs RESEND_API_KEY; EMAIL_MODE=outbox is for dev and tests. */
 export const emailAvailable = (env: Env) => Boolean(env.RESEND_API_KEY) || env.EMAIL_MODE === "outbox";
 
+/** In outbox mode tests can inspect codes directly, so don't reject documentation domains there. */
+export const mailboxProofRequired = (env: Env) => emailAvailable(env) && env.EMAIL_MODE !== "outbox";
+
 export const googleEnabled = (env: Env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 export const turnstileEnabled = (env: Env) => Boolean(env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SITE_KEY);

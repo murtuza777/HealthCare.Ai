@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "when-i-signup-fake-mail-creates",
+  "goal": "when i signup with fake mail it creates my account and even logged in everytime with that fake mail only soo fix this",
+  "summary": "Drafted by the Intent agent from the goal.",
+  "source": "llm",
+  "created_at": "2027-01-02T15:54:17Z",
+  "origin": "",
+  "unobservable": [
+    {
+      "description": "Whether a well-formed but non-existent mailbox is \"fake\" cannot be checked from the current goal without a way to verify mailbox ownership or delivery."
+    }
+  ],
+  "approval": {
+    "by": "murtuza777",
+    "at": "2027-01-02T15:55:14Z",
+    "sha256": "6ba4d5a9da5445827786bbc50405e38ef9f13047d6d8e1d4ae307e6b77ade4aa"
+  },
+  "criteria": [
+    {
+      "id": "signup-rejects-invalid-email",
+      "description": "Signing up with a well-formed email address for a non-existent mailbox does not create an account.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "click",
+            "target": {
+              "role": "link",
+              "name": "Get started"
+            }
+          },
+          {
+            "action": "fill",
+            "target": {
+              "label": "Email"
+            },
+            "value": "nomailbox@example.com"
+          },
+          {
+            "action": "fill",
+            "target": {
+              "label": "Password"
+            },
+            "value": "ValidPass123!"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Sign up"
+            }
+          }
+        ],
+        "expect": [
+          {
+            "kind": "url",
+            "contains": "/signup"
+          },
+          {
+            "kind": "hidden",
+            "target": {
+              "text": "Dashboard"
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "signin-rejects-invalid-email",
+      "description": "Signing in with a well-formed email address for a non-existent mailbox does not log the user in.",
+      "verification_method": "interactive_test",
+      "check": {
+        "steps": [
+          {
+            "action": "click",
+            "target": {
+              "role": "link",
+              "name": "Sign in"
+            }
+          },
+          {
+            "action": "fill",
+            "target": {
+              "label": "Email"
+            },
+            "value": "nomailbox@example.com"
+          },
+          {
+            "action": "fill",
+            "target": {
+              "label": "Password"
+            },
+            "value": "ValidPass123!"
+          },
+          {
+            "action": "click",
+            "target": {
+              "role": "button",
+              "name": "Sign in"
+            }
+          }
+        ],
+        "expect": [
+          {
+            "kind": "url",
+            "contains": "/login"
+          },
+          {
+            "kind": "visible",
+            "target": {
+              "role": "button",
+              "name": "Sign in"
+            }
+          },
+          {
+            "kind": "no_errors"
+          }
+        ]
+      }
+    }
+  ]
+}

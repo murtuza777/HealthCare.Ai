@@ -19,6 +19,21 @@ export const DERIVED_KEY = /^[0-9a-f]{64}$/;
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
+const RESERVED_MAILBOX_DOMAINS = new Set(["example.com", "example.net", "example.org"]);
+
+/** Reserved or local-only domains can't prove mailbox ownership in real email mode. */
+export function needsRealMailboxAddress(email: string): boolean {
+  const [, rawDomain = ""] = normalizeEmail(email).split("@");
+  const domain = rawDomain.trim();
+  return (
+    RESERVED_MAILBOX_DOMAINS.has(domain) ||
+    domain === "localhost" ||
+    domain.endsWith(".localhost") ||
+    domain.endsWith(".invalid") ||
+    domain.endsWith(".test")
+  );
+}
+
 export const MIN_PASSWORD_LENGTH = 10;
 
 /** Client-side password rules (the server only ever sees the derived key). */

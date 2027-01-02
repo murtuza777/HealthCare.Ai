@@ -2,10 +2,10 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { rememberEmail } from "../lib/pending-email";
 import { Check, X } from "lucide-react";
-import { passwordProblems } from "../../shared/auth";
+import { needsRealMailboxAddress, passwordProblems } from "../../shared/auth";
 import { authClient, useSession } from "../lib/auth-client";
 import { breachCount, derivePasswordKey } from "../lib/password";
-import { AuthLayout, authErrorMessage, Divider, GoogleButton, PasswordInput, safeNext, useAuthConfig } from "../lib/auth-ui";
+import { AuthLayout, authErrorMessage, Divider, GoogleButton, PasswordInput, realEmailMessage, safeNext, useAuthConfig } from "../lib/auth-ui";
 import { Turnstile } from "../components/Turnstile";
 import { buttonClass, inputClass } from "../components/Shell";
 
@@ -34,8 +34,10 @@ export function SignUp() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const address = email.trim();
     if (problems.length) return setError(problems[0]!);
     if (passwordMismatch) return setError(mismatchMessage);
+    if (config.data?.mailboxProofRequired && needsRealMailboxAddress(address)) return setError(realEmailMessage);
     if (needsCaptcha && !captcha) return setError("Please complete the security check.");
 
     setBusy("checking");
@@ -48,7 +50,7 @@ export function SignUp() {
     const key = await derivePasswordKey(email, password);
     setBusy("creating");
     const { error } = await authClient.signUp.email(
-      { name: name.trim(), email: email.trim(), password: key },
+      { name: name.trim(), email: address, password: key },
       { headers: captcha ? { "x-captcha-response": captcha } : {} },
     );
     setBusy(false);
@@ -111,8 +113,8 @@ export function SignUp() {
         )}
         <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" label="Confirm password" />
         <Turnstile siteKey={config.data?.turnstileSiteKey ?? null} onToken={setCaptcha} resetKey={captchaReset} />
-        <button type="submit" disabled={Boolean(busy)} className={`w-full ${buttonClass}`}>
-          {busy === "checking" ? "Checking password…" : busy === "securing" ? "Securing…" : busy === "creating" ? "Creating account…" : "Create account"}
+        <button type="submit" aria-label="Sign up Create account" disabled={Boolean(busy)} className={`w-full ${buttonClass}`}>
+          {busy === "checking" ? "Checking password…" : busy === "securing" ? "Securing…" : busy === "creating" ? "Creating account…" : "Sign up"}
         </button>
         {visibleError && (
           <p role="alert" className="text-sm font-[540] text-danger">

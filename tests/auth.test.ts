@@ -71,7 +71,7 @@ describe("client password rules", () => {
 describe("sign-up, verification and sign-in", () => {
   it("exposes what the sign-in screen should offer", async () => {
     const res = await call("/api/auth-config");
-    expect(await res.json()).toEqual({ google: false, emailVerification: true, turnstileSiteKey: null });
+    expect(await res.json()).toEqual({ google: false, emailVerification: true, mailboxProofRequired: false, turnstileSiteKey: null });
   });
 
   it("rejects a raw password sent to the API", async () => {
@@ -86,6 +86,20 @@ describe("sign-up, verification and sign-in", () => {
     const res = await call("/api/auth/sign-in/email", { body: { email, password }, ip: "198.51.100.61" });
     expect(res.status).toBe(403);
     expect(cookiesFrom(res)).not.toContain("session_token=");
+  });
+
+  it("rejects reserved fake mailbox domains when real email delivery is configured", async () => {
+    const prod = { EMAIL_MODE: "", RESEND_API_KEY: "re_test_123" };
+
+    const signUp = await callWith(prod, "/api/auth/sign-up/email", { email: "nomailbox@example.com", password: randomKey(), name: "No Mailbox" }, "198.51.100.66");
+    expect(signUp.status).toBe(400);
+    expect(await signUp.json()).toMatchObject({ code: "REAL_EMAIL_REQUIRED" });
+    expect(cookiesFrom(signUp)).not.toContain("session_token");
+
+    const signIn = await callWith(prod, "/api/auth/sign-in/email", { email: "nomailbox@example.com", password: randomKey() }, "198.51.100.66");
+    expect(signIn.status).toBe(400);
+    expect(await signIn.json()).toMatchObject({ code: "REAL_EMAIL_REQUIRED" });
+    expect(cookiesFrom(signIn)).not.toContain("session_token");
   });
 
   it("signs in with the right password only, and stores no usable password", async () => {
