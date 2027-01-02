@@ -10,6 +10,7 @@ import { Turnstile } from "../components/Turnstile";
 import { buttonClass, inputClass } from "../components/Shell";
 
 export function SignUp() {
+  const mismatchMessage = "Passwords do not match.";
   const { data: session, isPending } = useSession();
   const config = useAuthConfig();
   const navigate = useNavigate();
@@ -26,13 +27,15 @@ export function SignUp() {
 
   if (!isPending && session) return <Navigate to={next} replace />;
   const problems = password ? passwordProblems(password, email) : [];
+  const passwordMismatch = Boolean(password && confirm && password !== confirm);
+  const visibleError = passwordMismatch ? mismatchMessage : error === mismatchMessage ? null : error;
   const needsCaptcha = Boolean(config.data?.turnstileSiteKey);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     if (problems.length) return setError(problems[0]!);
-    if (password !== confirm) return setError("The passwords don't match.");
+    if (passwordMismatch) return setError(mismatchMessage);
     if (needsCaptcha && !captcha) return setError("Please complete the security check.");
 
     setBusy("checking");
@@ -111,9 +114,9 @@ export function SignUp() {
         <button type="submit" disabled={Boolean(busy)} className={`w-full ${buttonClass}`}>
           {busy === "checking" ? "Checking password…" : busy === "securing" ? "Securing…" : busy === "creating" ? "Creating account…" : "Create account"}
         </button>
-        {error && (
+        {visibleError && (
           <p role="alert" className="text-sm font-[540] text-danger">
-            {error}
+            {visibleError}
           </p>
         )}
         <p className="text-sm text-ink-faint">
